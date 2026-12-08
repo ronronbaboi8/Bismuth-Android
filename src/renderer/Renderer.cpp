@@ -443,8 +443,7 @@ void Renderer::draw() {
         glBeginQuery(GL_TIME_ELAPSED, timeElapsedQuery);
     }
 #endif
-        glBeginQuery(GL_TIME_ELAPSED, timeElapsedQuery);
-    }
+        
 
     fetchBlendingStates();
 
