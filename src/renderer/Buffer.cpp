@@ -17,7 +17,7 @@ void Buffer::read(void* data, usize size, usize offset) {
 
     glBindBuffer(GL_ARRAY_BUFFER, id);
 
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
     glGetBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
 #else
     void* bufferData = glMapBufferRange(
@@ -54,7 +54,7 @@ void* Buffer::map(i32 type) {
         return nullptr;
 
     if (shouldMap) {
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
         bindAs(GL_ARRAY_BUFFER);
         mappedData = (u8*)glMapBuffer(GL_ARRAY_BUFFER, type);
 #else
@@ -72,7 +72,7 @@ void Buffer::unmap() {
         return;
 
     if (shouldMap) {
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
         bindAs(GL_ARRAY_BUFFER);
         glUnmapBuffer(GL_ARRAY_BUFFER);
 #else
@@ -90,7 +90,7 @@ void Buffer::flush(usize offset, usize size) {
         return;
 
     if (shouldMap) {
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
         bindAs(GL_ARRAY_BUFFER);
         glFlushMappedBufferRange(GL_ARRAY_BUFFER, offset, size);
 #else
@@ -120,7 +120,7 @@ UPtr<Buffer> Buffer::create(const char* name, usize size, GLenum usage) {
     ret->id = buffer;
     ret->size = size;
 
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
     ret->shouldMap = Mod::get()->getSettingValue<bool>("use_mapped_buffers");
 #else
     ret->shouldMap = false;
