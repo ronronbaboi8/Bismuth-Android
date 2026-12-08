@@ -63,7 +63,9 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
     if (!hasLoadedNewerOpenGLFunctions())
         loadNewerOpenGLFunctions();
 
+    #if defined(GEODE_WINDOWS)
     glGenQueries(1, &timeElapsedQuery);
+#endif
 
     this->layer = layer;
     
