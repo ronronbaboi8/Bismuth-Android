@@ -43,11 +43,19 @@ public:
     void* map(i32 type);
 
     inline void* mapWriteOnly() {
+#if defined(GEODE_WINDOWS)
         return map(GL_WRITE_ONLY);
+#else
+        return map(0);
+#endif
     }
 
     inline void* mapReadWrite() {
+#if defined(GEODE_WINDOWS)
         return map(GL_READ_WRITE);
+#else
+        return map(0);
+#endif
     }
 
     void unmap();
@@ -57,10 +65,6 @@ public:
 public:
     static UPtr<Buffer> create(const char* name, usize size, GLenum usage);
 
-    /*
-        Buffer to be written to once by the CPU
-        and used by the GPU
-    */
     inline static UPtr<Buffer> createStaticDraw(const char* name, void* data, usize size) {
         auto ret = create(name, size, GL_STATIC_DRAW);
         if (data)
@@ -68,27 +72,16 @@ public:
         return ret;
     }
 
-    /*
-        Buffer to be written to many times repeatedly by the CPU
-        and used by the GPU
-    */
     inline static UPtr<Buffer> createDynamicDraw(const char* name, usize size) {
         return create(name, size, GL_DYNAMIC_DRAW);
     }
 
-    /*
-        Buffer to be written to many times repeatedly by the GPU
-        and used by the CPU
-    */
     inline static UPtr<Buffer> createDynamicCopy(const char* name, usize size) {
         return create(name, size, GL_DYNAMIC_COPY);
     }
 
-    /*
-        Buffer to be written to and read from by the GPU exclusively
-    */
     static UPtr<Buffer> createGPUExclusive(const char* name, usize size) {
-        return create(name, size, GL_DYNAMIC_DRAW); // GL_DYNAMIC_DRAW for now
+        return create(name, size, GL_DYNAMIC_DRAW);
     }
 
 private:
