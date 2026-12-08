@@ -1,7 +1,7 @@
 
 #pragma once
 
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
 #include <Geode/cocos/platform/win32/CCGL.h>
 #else
 #include <GLES3/gl31.h>
