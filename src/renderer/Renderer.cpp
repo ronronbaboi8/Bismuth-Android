@@ -39,6 +39,17 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
         return false;
     currentRenderer = this;
     
+#if defined(GEODE_IS_ANDROID)
+    if (!isOpenGLAtLeastVersion(3, 1)) {
+        Notification::create(
+            "Your device doesn't support the required OpenGL ES 3.1",
+            NotificationIcon::Error,
+            5.0f
+        )->show();
+        log::error("Device doesn't support OpenGL ES 3.1. OpenGL Version: {}", (const char*)glGetString(GL_VERSION));
+        return false;
+    }
+#else
     if (!isOpenGLAtLeastVersion(4, 3)) {
         Notification::create(
             "Your device doesn't support the required OpenGL 4.3\nPlease update your drivers",
@@ -48,7 +59,7 @@ bool Renderer::init(PlayLayer* layer, CCArray* levelObjects) {
         log::error("Device doesn't support OpenGL 4.3. OpenGL Version: {}", (const char*)glGetString(GL_VERSION));
         return false;
     }
-
+#endif
     if (!hasLoadedNewerOpenGLFunctions())
         loadNewerOpenGLFunctions();
 
