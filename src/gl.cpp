@@ -1,5 +1,8 @@
+
 #define GLAD_API_CALL
 #include "gl.hpp"
+
+#if defined(GEODE_WINDOWS)
 
 struct CastableFuncPtr {
     void* ptr;
@@ -25,12 +28,41 @@ bool hasLoadedNewerOpenGLFunctions() {
 }
 
 void loadNewerOpenGLFunctions() {
-    glMultiDrawElementsIndirect = glGetProcAddress("glMultiDrawElementsIndirect");
-    glMultiDrawArraysIndirect = glGetProcAddress("glMultiDrawArraysIndirect");
-    glDispatchCompute = glGetProcAddress("glDispatchCompute");
-    glSpecializeShader = glGetProcAddress("glSpecializeShader");
-    glGetProgramResourceIndex = glGetProcAddress("glGetProgramResourceIndex");
-    glShaderStorageBlockBinding = glGetProcAddress("glShaderStorageBlockBinding");
+    glMultiDrawElementsIndirect =
+        glGetProcAddress("glMultiDrawElementsIndirect");
+
+    glMultiDrawArraysIndirect =
+        glGetProcAddress("glMultiDrawArraysIndirect");
+
+    glDispatchCompute =
+        glGetProcAddress("glDispatchCompute");
+
+    glSpecializeShader =
+        glGetProcAddress("glSpecializeShader");
+
+    glGetProgramResourceIndex =
+        glGetProcAddress("glGetProgramResourceIndex");
+
+    glShaderStorageBlockBinding =
+        glGetProcAddress("glShaderStorageBlockBinding");
 
     loaded = true;
 }
+
+#else
+
+/*
+    Android uses OpenGL ES and does not use WGL.
+    The Android renderer still needs its own compatibility work.
+*/
+
+bool hasLoadedNewerOpenGLFunctions() {
+    return false;
+}
+
+void loadNewerOpenGLFunctions() {
+    // Android function loading will be implemented
+    // as part of the GLES renderer port.
+}
+
+#endif
