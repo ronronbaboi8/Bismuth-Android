@@ -41,32 +41,40 @@ class $modify(MyCCDisplayLinkDirector, cocos2d::CCDisplayLinkDirector) {
 
         if (takeSnapshotNextFrame) {
             isTakingSnapshot = true;
-            profiler::isTakingGPUTime = false;//Renderer::get() != nullptr;
+            profiler::isTakingGPUTime = false;
             takeSnapshotNextFrame = false;
             timeSpentInFunction.clear();
+
+#if defined(GEODE_WINDOWS)
             if (!profiler::isTakingGPUTime)
                 glBeginQuery(GL_TIME_ELAPSED, 50);
+#endif
+
             processTime = getTime();
         }
 
         CCDisplayLinkDirector::mainLoop();
-        
+
         if (isTakingSnapshot) {
             isTakingSnapshot = false;
 
             processTime = getTime() - processTime;
 
             i64 gpuTime = 0;
+
+#if defined(GEODE_WINDOWS)
             if (!profiler::isTakingGPUTime) {
                 glEndQuery(GL_TIME_ELAPSED);
                 glGetQueryObjecti64v(50, GL_QUERY_RESULT, &gpuTime);
             }
+#endif
+
             profiler::isTakingGPUTime = false;
 
             std::vector<std::pair<void*, i64>> functionsTime;
             for (auto pair : timeSpentInFunction)
                 functionsTime.push_back(pair);
-                
+
             std::sort(
                 functionsTime.begin(),
                 functionsTime.end(),
@@ -74,7 +82,7 @@ class $modify(MyCCDisplayLinkDirector, cocos2d::CCDisplayLinkDirector) {
                     return a.second < b.second;
                 }
             );
-        
+
             i32 functionSumTime = 0;
 
             for (auto [name, time] : functionsTime) {
@@ -106,10 +114,10 @@ void functionPush(const char* name) {
     auto time = getTime();
     if (!isTakingSnapshot)
         return;
-    
-    if (!functionCallStack.empty()) 
+
+    if (!functionCallStack.empty())
         addToFunctionTime(functionCallStack.back(), time - lastFunctionTime);
-    
+
     functionCallStack.push_back((void*)name);
     lastFunctionTime = getTime();
 }
@@ -118,10 +126,10 @@ void functionPop() {
     auto time = getTime();
     if (!isTakingSnapshot)
         return;
-    
-    if (!functionCallStack.empty()) 
+
+    if (!functionCallStack.empty())
         addToFunctionTime(functionCallStack.back(), time - lastFunctionTime);
-    
+
     functionCallStack.pop_back();
     lastFunctionTime = getTime();
 }
