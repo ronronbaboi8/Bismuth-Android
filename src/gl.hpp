@@ -4,6 +4,22 @@
 #if defined(GEODE_IS_WINDOWS)
 #include <Geode/cocos/platform/win32/CCGL.h>
 #else
+
+// Geode's Android CCGL.h redirects these functions
+// to OES extension names. GLES 3.1 declares the
+// core functions using their original names.
+#ifdef glBindVertexArray
+#undef glBindVertexArray
+#endif
+
+#ifdef glDeleteVertexArrays
+#undef glDeleteVertexArrays
+#endif
+
+#ifdef glGenVertexArrays
+#undef glGenVertexArrays
+#endif
+
 #include <GLES3/gl31.h>
 #endif
 
