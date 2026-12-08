@@ -313,6 +313,16 @@ static bool hasAlreadyDoneMenuLoad = false;
 class OnMenuLoad : public CCNode {
 public:
     void showLoadAlerts() {
+        #if defined(GEODE_IS_ANDROID)
+        if (!isOpenGLAtLeastVersion(3, 1)) {
+            FLAlertLayer::create(
+                "Bismuth error!",
+                "Your GPU does not support the required OpenGL ES 3.1!",
+                "Ok"
+            )->show();
+            return;
+        }
+#else
         if (!isOpenGLAtLeastVersion(4, 3)) {
             FLAlertLayer::create(
                 "Bismuth error!",
@@ -322,6 +332,7 @@ public:
             )->show();
             return;
         }
+#endif
 
         if (getGPUCoreCount() == -1) {
             FLAlertLayer::create(
