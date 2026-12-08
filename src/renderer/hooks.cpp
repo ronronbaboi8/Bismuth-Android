@@ -353,7 +353,7 @@ public:
 #endif
         }
 
-    void onLoad() {
+       }
         showLoadAlerts();
         
         this->release();
