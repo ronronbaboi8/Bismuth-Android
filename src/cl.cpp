@@ -1,4 +1,7 @@
+
 #include "cl.hpp"
+
+#if defined(GEODE_WINDOWS)
 
 using namespace geode::prelude;
 
@@ -82,10 +85,10 @@ usize getNVidiaCudaCoresPerSM(cl_uint major, cl_uint minor) {
 bool fetchGPUCoreCountRaw(cl_device_id deviceID) {
     cl_uint coreCount;
     cl_int err = clGetDeviceInfo(
-        deviceID, 
-        CL_DEVICE_MAX_COMPUTE_UNITS, 
-        sizeof(coreCount), 
-        &coreCount, 
+        deviceID,
+        CL_DEVICE_MAX_COMPUTE_UNITS,
+        sizeof(coreCount),
+        &coreCount,
         NULL
     );
 
@@ -93,7 +96,7 @@ bool fetchGPUCoreCountRaw(cl_device_id deviceID) {
         return false;
 
     log::info("CL_DEVICE_MAX_COMPUTE_UNITS: {}", coreCount);
-    
+
     cl_uint nvMajor, nvMinor;
     cl_int err1 = clGetDeviceInfo(deviceID, CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV, sizeof(cl_uint), &nvMajor, NULL);
     cl_int err2 = clGetDeviceInfo(deviceID, CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV, sizeof(cl_uint), &nvMinor, NULL);
@@ -105,7 +108,7 @@ bool fetchGPUCoreCountRaw(cl_device_id deviceID) {
     }
 
     if (isIntelGPU())
-        gpuCoreCount *= 2; // TODO: Check if this is a stupid thing to do
+        gpuCoreCount *= 2;
 
     log::info("Detected core count: {}", coreCount);
 
@@ -131,7 +134,7 @@ bool fetchGPUCoreCount() {
         std::string name = getPlatformName(platformID);
 
         my_clGetGLContextInfoKHR = (clGetGLContextInfoKHR_t*)clGetExtensionFunctionAddressForPlatform(platformID, "clGetGLContextInfoKHR");
-        
+
         if (!my_clGetGLContextInfoKHR) {
             log::warn("Failed to fetch 'clGetGLContextInfoKHR' from platform {}", name);
             continue;
@@ -182,3 +185,18 @@ isize getGPUCoreCount() {
 $on_mod(Loaded) {
     getGPUCoreCount();
 }
+
+#else
+
+// Android does not use the Windows OpenCL / WGL GPU detection code.
+// A manually configured core count is still respected.
+
+isize getGPUCoreCount() {
+    int setting = geode::Mod::get()->getSettingValue<int>("gpu_core_count");
+    if (setting != 0)
+        return setting;
+
+    return -1;
+}
+
+#endif
