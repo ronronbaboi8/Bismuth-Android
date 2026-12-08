@@ -20,10 +20,16 @@ std::string byteSizeToString(usize size) {
 
 bool isOpenGLAtLeastVersion(u32 major, u32 minor) {
     std::string version = (const char*)glGetString(GL_VERSION);
-    if (version.starts_with("OpenGL ES"))
-        return false;
 
-    auto rawVersion = version.substr(0, version.find_first_of(' '));
+    std::string rawVersion;
+
+    if (version.starts_with("OpenGL ES ")) {
+        rawVersion = version.substr(10);
+        rawVersion = rawVersion.substr(0, rawVersion.find_first_of(' '));
+    } else {
+        rawVersion = version.substr(0, version.find_first_of(' '));
+    }
+
     auto ver = VersionInfo::parse(rawVersion);
     if (!ver)
         return false;
@@ -77,7 +83,7 @@ class $modify(CommonCCDirector, CCDirector) {
     void purgeDirector() {
         if (fullscreenQuadVAO)
             glDeleteVertexArrays(1, &fullscreenQuadVAO);
-        
+
         fullscreenQuadVAO = 0;
         fullscreenQuadVBO = nullptr;
 
