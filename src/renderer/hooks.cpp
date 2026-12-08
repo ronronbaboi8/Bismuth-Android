@@ -338,16 +338,16 @@ public:
 #if defined(GEODE_IS_ANDROID)
             FLAlertLayer::create(
                 "No core count!",
-                "Bismuth could not automatically detect your GPU core count on Android!\\n"
+                "Bismuth could not automatically detect your GPU core count on Android!\n"
                 "Please search for your GPU's core count and set it in Bismuth settings.",
                 "Ok"
             )->show();
 #else
             FLAlertLayer::create(
                 "No core count!",
-                "Bismuth could not find the core count of your GPU!\\n"
-                "This is likely due to your GPU being AMD which is a hassle to get the core count of.\\n"
-                "Make sure you search up your *GPU* core count, go to Bismuth settings, and set it there.\\n",
+                "Bismuth could not find the core count of your GPU!\n"
+                "This is likely due to your GPU being AMD which is a hassle to get the core count of.\n"
+                "Make sure you search up your *GPU* core count, go to Bismuth settings, and set it there.\n",
                 "Ok"
             )->show();
 #endif
