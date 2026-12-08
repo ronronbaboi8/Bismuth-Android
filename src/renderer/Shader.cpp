@@ -1,3 +1,4 @@
+
 #include "Shader.hpp"
 #include "common.hpp"
 #include "glslang/MachineIndependent/Versions.h"
@@ -73,7 +74,7 @@ static TBuiltInResource getDefaultResources();
 
 static void removeLinesStartingWith(std::string& string, const std::string& start) {
     usize index;
-    
+
     while ((index = string.find("\n" + start)) != std::string::npos) {
         index++;
         usize afterIndex = index;
@@ -176,26 +177,50 @@ static UPtr<glslang::TShader> compileShader(EShLanguage stage, std::string code,
     return shader;
 }
 
-static std::optional<std::string> preprocessShaderFile(const fs::path& path, std::string preCode, EShLanguage stage) {
+static std::optional<std::string> preprocessShaderFile(
+    const fs::path& path,
+    std::string preCode,
+    EShLanguage stage
+) {
     auto source = readResourceFile(path);
+
     if (!source) {
         geode::log::error("could not find shader at path: {}", path);
         return std::nullopt;
     }
-    
-    auto shader = preprocessShader(stage, preCode + source.value(), path.string());
-    if (!shader) return std::nullopt;
+
+    auto shader = preprocessShader(
+        stage,
+        preCode + source.value(),
+        path.string()
+    );
+
+    if (!shader)
+        return std::nullopt;
 
     std::string codeOut = shader.value();
 
-    // log::info("{}:\n{}", path.string(), codeOut);
-
-    removeLinesStartingWith(codeOut, "#extension GL_ARB_shading_language_include");
+    removeLinesStartingWith(
+        codeOut,
+        "#extension GL_ARB_shading_language_include"
+    );
 
     if (!isNVidiaGPU())
         removeLinesStartingWith(codeOut, "#line");
 
+#if defined(GEODE_IS_ANDROID)
+
+    return
+        "#version 310 es\n"
+        "precision highp float;\n"
+        "precision highp int;\n"
+        + codeOut;
+
+#else
+
     return "#version 460\n" + codeOut;
+
+#endif
 }
 
 static bool isShaderSuccessOrPrintError(u32 shader, i32 type) {
@@ -278,7 +303,7 @@ static u32 createPrecompiledShaderProgram(
     for (const auto& [stage, pair] : codesAndNames) {
         const auto& name = pair.second;
         const auto& resCode = pair.first;
-        
+
         auto shader = std::make_unique<glslang::TShader>(stage);
 
         const char* str   = resCode.c_str();
@@ -483,7 +508,7 @@ u32 Shader::getBufferBinding(const char* name, bool ssbo) {
         index = glGetUniformBlockIndex(program, name);
 
     bindBufferToShader(program, index, binding, ssbo);
-    
+
     bufferBindings[name] = {binding, index};
     return binding;
 }
@@ -605,7 +630,7 @@ static TBuiltInResource getDefaultResources() {
     resources.maxImageSamples                           = 0;
     resources.maxVertexImageUniforms                    = 0;
     resources.maxTessControlImageUniforms               = 0;
-    resources.maxTessEvaluationImageUniforms            = 0;
+    resources.maxTessEvaluationImageUniforms             = 0;
     resources.maxGeometryImageUniforms                  = 0;
     resources.maxFragmentImageUniforms                  = 8;
     resources.maxCombinedImageUniforms                  = 8;
@@ -616,45 +641,45 @@ static TBuiltInResource getDefaultResources() {
     resources.maxGeometryVaryingComponents              = 64;
     resources.maxTessControlInputComponents             = 128;
     resources.maxTessControlOutputComponents            = 128;
-    resources.maxTessControlTextureImageUnits           = 16;
-    resources.maxTessControlUniformComponents           = 1024;
-    resources.maxTessControlTotalOutputComponents       = 4096;
-    resources.maxTessEvaluationInputComponents          = 128;
-    resources.maxTessEvaluationOutputComponents         = 128;
-    resources.maxTessEvaluationTextureImageUnits        = 16;
-    resources.maxTessEvaluationUniformComponents        = 1024;
-    resources.maxTessPatchComponents                    = 120;
-    resources.maxPatchVertices                          = 32;
-    resources.maxTessGenLevel                           = 64;
-    resources.maxViewports                              = 16;
-    resources.maxVertexAtomicCounters                   = 0;
-    resources.maxTessControlAtomicCounters              = 0;
-    resources.maxTessEvaluationAtomicCounters           = 0;
+    resources.maxTessControlTextureImageUnits            = 16;
+    resources.maxTessControlUniformComponents            = 1024;
+    resources.maxTessControlTotalOutputComponents        = 4096;
+    resources.maxTessEvaluationInputComponents           = 128;
+    resources.maxTessEvaluationOutputComponents          = 128;
+    resources.maxTessEvaluationTextureImageUnits         = 16;
+    resources.maxTessEvaluationUniformComponents         = 1024;
+    resources.maxTessPatchComponents                     = 120;
+    resources.maxPatchVertices                           = 32;
+    resources.maxTessGenLevel                            = 64;
+    resources.maxViewports                               = 16;
+    resources.maxVertexAtomicCounters                    = 0;
+    resources.maxTessControlAtomicCounters               = 0;
+    resources.maxTessEvaluationAtomicCounters            = 0;
     resources.maxGeometryAtomicCounters                 = 0;
-    resources.maxFragmentAtomicCounters                 = 8;
-    resources.maxCombinedAtomicCounters                 = 8;
-    resources.maxAtomicCounterBindings                  = 1;
-    resources.maxVertexAtomicCounterBuffers             = 0;
-    resources.maxTessControlAtomicCounterBuffers        = 0;
-    resources.maxTessEvaluationAtomicCounterBuffers     = 0;
+    resources.maxFragmentAtomicCounters                  = 8;
+    resources.maxCombinedAtomicCounters                  = 8;
+    resources.maxAtomicCounterBindings                   = 1;
+    resources.maxVertexAtomicCounterBuffers              = 0;
+    resources.maxTessControlAtomicCounterBuffers         = 0;
+    resources.maxTessEvaluationAtomicCounterBuffers      = 0;
     resources.maxGeometryAtomicCounterBuffers           = 0;
-    resources.maxFragmentAtomicCounterBuffers           = 1;
-    resources.maxCombinedAtomicCounterBuffers           = 1;
-    resources.maxAtomicCounterBufferSize                = 16384;
-    resources.maxTransformFeedbackBuffers               = 4;
-    resources.maxTransformFeedbackInterleavedComponents = 64;
-    resources.maxCullDistances                          = 8;
-    resources.maxCombinedClipAndCullDistances           = 8;
-    resources.maxSamples                                = 4;
-    resources.maxMeshOutputVerticesNV                   = 256;
-    resources.maxMeshOutputPrimitivesNV                 = 512;
-    resources.maxMeshWorkGroupSizeX_NV                  = 32;
-    resources.maxMeshWorkGroupSizeY_NV                  = 1;
-    resources.maxMeshWorkGroupSizeZ_NV                  = 1;
-    resources.maxTaskWorkGroupSizeX_NV                  = 32;
-    resources.maxTaskWorkGroupSizeY_NV                  = 1;
-    resources.maxTaskWorkGroupSizeZ_NV                  = 1;
-    resources.maxMeshViewCountNV                        = 4;
+    resources.maxFragmentAtomicCounterBuffers            = 1;
+    resources.maxCombinedAtomicCounterBuffers            = 1;
+    resources.maxAtomicCounterBufferSize                 = 16384;
+    resources.maxTransformFeedbackBuffers                = 4;
+    resources.maxTransformFeedbackInterleavedComponents  = 64;
+    resources.maxCullDistances                           = 8;
+    resources.maxCombinedClipAndCullDistances            = 8;
+    resources.maxSamples                                 = 4;
+    resources.maxMeshOutputVerticesNV                    = 256;
+    resources.maxMeshOutputPrimitivesNV                  = 512;
+    resources.maxMeshWorkGroupSizeX_NV                   = 32;
+    resources.maxMeshWorkGroupSizeY_NV                   = 1;
+    resources.maxMeshWorkGroupSizeZ_NV                   = 1;
+    resources.maxTaskWorkGroupSizeX_NV                   = 32;
+    resources.maxTaskWorkGroupSizeY_NV                   = 1;
+    resources.maxTaskWorkGroupSizeZ_NV                   = 1;
+    resources.maxMeshViewCountNV                         = 4;
 
     resources.limits.nonInductiveForLoops                 = 1;
     resources.limits.whileLoops                           = 1;
