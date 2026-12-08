@@ -548,7 +548,11 @@ void Renderer::updateDebugText() {
             text += fmt::format("OpenGL {}\n", (const char*)glGetString(GL_VERSION));
             text += fmt::format("{}\n", (const char*)glGetString(GL_RENDERER));
             text += fmt::format("Window: {}x{}\n", screenSize.width, screenSize.height);
+            #if defined(GEODE_WINDOWS)
             text += fmt::format("GPU time: {}ms\n", (double)renderTime / 1000000.0);
+#else
+            text += "GPU time: unavailable\n";
+#endif
             text += fmt::format("Vertex buffer size: {}\n", byteSizeToString(objectBatch.getVertexBufferSize()));
             text += fmt::format("Sprites on screen: {}\n", spritesOnScreen);
             text += fmt::format("Static rendering buffer size: {}\n", byteSizeToString(srbBuffer->getSize()));
