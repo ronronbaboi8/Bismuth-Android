@@ -1,7 +1,7 @@
 
 #include "cl.hpp"
 
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_WINDOWS) && !defined(__ANDROID__)
 
 using namespace geode::prelude;
 
