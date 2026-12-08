@@ -1,3 +1,4 @@
+
 #include "common.hpp"
 #include "Geode/cocos/CCDirector.h"
 #include "renderer/Buffer.hpp"
@@ -42,7 +43,7 @@ using ProcGlObjectLabel = void(*)(GLenum, GLuint, GLsizei, const char*);
 ProcGlObjectLabel glObjectLabelProc = nullptr;
 
 void glObjectLabel(GLenum id, GLuint name, GLsizei length, const char* label) {
-    #ifdef GEODE_WINDOWS
+    #if defined(GEODE_IS_WINDOWS)
     if (!glObjectLabelProc)
         glObjectLabelProc = (ProcGlObjectLabel)wglGetProcAddress("glObjectLabel");
     if (glObjectLabelProc)
@@ -92,7 +93,9 @@ class $modify(CommonCCDirector, CCDirector) {
 };
 
 std::optional<std::string> readResourceFile(const fs::path& path) {
-    std::ifstream t(Mod::get()->getResourcesDir() / path);
+    fs::path resourcePath = fs::path(Mod::get()->getResourcesDir().string()) / path;
+
+    std::ifstream t(resourcePath);
     if (!t.is_open())
         return std::nullopt;
 
