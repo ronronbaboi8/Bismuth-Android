@@ -43,7 +43,7 @@ public:
     void* map(i32 type);
 
     inline void* mapWriteOnly() {
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
         return map(GL_WRITE_ONLY);
 #else
         return map(0);
@@ -51,7 +51,7 @@ public:
     }
 
     inline void* mapReadWrite() {
-#if defined(GEODE_WINDOWS)
+#if defined(GEODE_IS_WINDOWS)
         return map(GL_READ_WRITE);
 #else
         return map(0);
