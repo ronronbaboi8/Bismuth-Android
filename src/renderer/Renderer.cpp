@@ -257,7 +257,9 @@ void Renderer::generateBatchNodes() {
 }
 
 void Renderer::terminate() {
+    #if defined(GEODE_WINDOWS)
     glDeleteQueries(1, &timeElapsedQuery);
+#endif
     currentRenderer = nullptr;
     log::info("Renderer terminated");
 }
@@ -436,9 +438,11 @@ static void drawCross(Renderer* ren, const glm::vec2& point, const glm::vec4& co
 float CAMERA_CULL_RECT_SCALE = 1.3;
 
 void Renderer::draw() {
-    PROFILER_PUSH("Renderer::draw");
-    
+   #if defined(GEODE_WINDOWS)
     if (debugTextEnabled) {
+        glBeginQuery(GL_TIME_ELAPSED, timeElapsedQuery);
+    }
+#endif
         glBeginQuery(GL_TIME_ELAPSED, timeElapsedQuery);
     }
 
@@ -516,10 +520,12 @@ void Renderer::draw() {
 void Renderer::finish() {
     renderingTimer.stop();
 
-    if (debugTextEnabled) {
+       if (debugTextEnabled) {
         renderTime = 0;
+#if defined(GEODE_WINDOWS)
         glEndQuery(GL_TIME_ELAPSED);
         glGetQueryObjecti64v(timeElapsedQuery, GL_QUERY_RESULT, &renderTime);
+#endif
     }
 
     if (debugText->isVisible())
