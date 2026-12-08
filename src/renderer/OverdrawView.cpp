@@ -67,7 +67,6 @@ void OverdrawView::postdraw() {
     if (!enabled) return;
 
     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void OverdrawView::clear() {
