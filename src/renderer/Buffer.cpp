@@ -16,7 +16,22 @@ void Buffer::read(void* data, usize size, usize offset) {
     glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &previouslyBoundBuffer);
 
     glBindBuffer(GL_ARRAY_BUFFER, id);
+
+#if defined(GEODE_WINDOWS)
     glGetBufferSubData(GL_ARRAY_BUFFER, offset, size, data);
+#else
+    void* bufferData = glMapBufferRange(
+        GL_ARRAY_BUFFER,
+        offset,
+        size,
+        GL_MAP_READ_BIT
+    );
+
+    if (bufferData) {
+        memcpy(data, bufferData, size);
+        glUnmapBuffer(GL_ARRAY_BUFFER);
+    }
+#endif
 
     glBindBuffer(GL_ARRAY_BUFFER, previouslyBoundBuffer);
 }
@@ -35,35 +50,52 @@ void Buffer::write(void* data, usize size, usize offset) {
 }
 
 void* Buffer::map(i32 type) {
-    if (mappedData) return nullptr;
+    if (mappedData)
+        return nullptr;
 
     if (shouldMap) {
+#if defined(GEODE_WINDOWS)
         bindAs(GL_ARRAY_BUFFER);
         mappedData = (u8*)glMapBuffer(GL_ARRAY_BUFFER, type);
+#else
+        mappedData = new u8[size];
+#endif
     } else {
         mappedData = new u8[size];
     }
+
     return mappedData;
 }
 
 void Buffer::unmap() {
-    if (!mappedData) return;
+    if (!mappedData)
+        return;
 
     if (shouldMap) {
+#if defined(GEODE_WINDOWS)
         bindAs(GL_ARRAY_BUFFER);
         glUnmapBuffer(GL_ARRAY_BUFFER);
+#else
+        delete[] mappedData;
+#endif
     } else {
         delete[] mappedData;
     }
+
     mappedData = nullptr;
 }
 
 void Buffer::flush(usize offset, usize size) {
-    if (!mappedData) return;
+    if (!mappedData)
+        return;
 
     if (shouldMap) {
+#if defined(GEODE_WINDOWS)
         bindAs(GL_ARRAY_BUFFER);
         glFlushMappedBufferRange(GL_ARRAY_BUFFER, offset, size);
+#else
+        write(mappedData + offset, size, offset);
+#endif
     } else {
         write(mappedData + offset, size, offset);
     }
@@ -87,7 +119,12 @@ UPtr<Buffer> Buffer::create(const char* name, usize size, GLenum usage) {
     ret->name = name;
     ret->id = buffer;
     ret->size = size;
+
+#if defined(GEODE_WINDOWS)
     ret->shouldMap = Mod::get()->getSettingValue<bool>("use_mapped_buffers");
+#else
+    ret->shouldMap = false;
+#endif
 
     return ret;
 }
