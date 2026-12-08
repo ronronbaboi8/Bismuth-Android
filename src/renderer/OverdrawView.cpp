@@ -1,8 +1,12 @@
 #include "OverdrawView.hpp"
 #include "Geode/cocos/CCDirector.h"
 #include "Geode/cocos/base_nodes/CCNode.h"
+
+#if defined(GEODE_WINDOWS)
 #include "Geode/cocos/platform/win32/CCEGLView.h"
 #include "Geode/cocos/platform/win32/CCGL.h"
+#endif
+
 #include "Geode/modify/Modify.hpp"
 #include "HotKey.hpp"
 #include "Renderer.hpp"
